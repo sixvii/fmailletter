@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Lock, Unlock, Send, User, Phone, Calendar, Trash2 } from "lucide-react";
-import { getSentLetters, getReceivedLetters, calculateProgress, formatDate, formatDateTime, getCountdownText, isDelivered, deleteSentLetter, deleteReceivedLetter, markLetterAsRead } from "@/lib/letters";
+import { fetchLetter, deleteLetter, markLetterRead, calculateProgress, formatDate, formatDateTime, getCountdownText, isDelivered, Letter } from "@/lib/letters";
 import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import LetterAttachments from "@/components/LetterAttachments";
@@ -9,27 +9,25 @@ import LetterAttachments from "@/components/LetterAttachments";
 const LetterDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [letter, setLetter] = useState<Letter | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const sentLetters = getSentLetters();
-  const receivedLetters = getReceivedLetters();
-  const allLetters = [...sentLetters, ...receivedLetters];
-  const letter = allLetters.find((l) => l.id === id);
-  const isSender = sentLetters.some((l) => l.id === id);
-
   useEffect(() => {
-    if (letter && isDelivered(letter.deliveryDate)) {
-      setUnlocked(true);
-    }
-    // Mark as read if this is a received letter and it's being viewed
-    if (letter && !isSender) {
-      markLetterAsRead(letter.id);
-    }
-  }, [letter, isSender]);
+    if (!id) return;
+    fetchLetter(id)
+      .then((l) => {
+        setLetter(l);
+        const isSender = l.isSender ?? false;
+        if (isDelivered(l.deliveryDate)) setUnlocked(true);
+        if (!isSender) markLetterRead(id);
+      })
+      .catch(() => setNotFound(true));
+  }, [id]);
 
-  if (!letter) {
+  if (notFound) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center px-5">
         <p className="text-muted-foreground text-[15px]">Letter not found</p>
@@ -43,6 +41,11 @@ const LetterDetailPage = () => {
     );
   }
 
+  if (!letter) {
+    return null; // loading
+  }
+
+  const isSender = letter.isSender ?? false;
   const progress = calculateProgress(letter.sentDate, letter.deliveryDate);
   const percent = Math.round(progress * 100);
   const delivered = isDelivered(letter.deliveryDate);
@@ -57,20 +60,24 @@ const LetterDetailPage = () => {
     setTimeout(() => {
       setUnlocking(false);
       setUnlocked(true);
-      // Mark as read when unlocking
-      markLetterAsRead(letter.id);
+      markLetterRead(letter.id);
     }, 800);
   };
 
-  const handleDelete = () => {
-    // Remove from both stores because delivered letters can exist in both lists.
-    deleteSentLetter(letter.id);
-    deleteReceivedLetter(letter.id);
-    toast({
-      title: "🗑️ Letter Deleted",
-      description: `"${letter.title}" has been removed.`,
-    });
-    navigate(-1);
+  const handleDelete = async () => {
+    try {
+      await deleteLetter(letter.id);
+      toast({
+        title: "🗑️ Letter Deleted",
+        description: `"${letter.title}" has been removed.`,
+      });
+      navigate(-1);
+    } catch {
+      toast({
+        title: "Failed to delete letter",
+        variant: "destructive",
+      });
+    }
   };
 
   return (

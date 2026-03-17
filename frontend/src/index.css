@@ -104,13 +104,68 @@
     @apply border-border;
   }
 
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+  }
+
   body {
     @apply bg-background text-foreground font-poppins;
     font-size: 15px;
+    overflow-x: hidden;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body,
+  #root {
+    min-height: 100dvh;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  /* Hide scrollbar chrome on mobile while preserving scroll behavior. */
+  html,
+  body,
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
   }
 }
 
 @layer utilities {
+  /* Mobile-safe viewport sizing for all pages using Tailwind screen classes. */
+  .min-h-screen {
+    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+
+  .h-screen {
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+  }
+
+  .max-h-screen {
+    max-height: 100vh;
+    max-height: 100svh;
+    max-height: 100dvh;
+  }
+
   .text-min {
     font-size: 15px;
   }

@@ -17,6 +17,7 @@ const LoginPage = () => {
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
+  const [loginError, setLoginError] = useState("");
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,14 +43,15 @@ const LoginPage = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      toast({ title: "Please fill in all fields" });
+      setLoginError("Please fill in all fields");
       return;
     }
+    setLoginError("");
     setLoading(true);
     const { error } = await signIn(email, password);
     setLoading(false);
     if (error) {
-      toast({ title: "Sign in failed", description: error.message });
+      setLoginError(error.message || "Sign in failed");
     } else {
       navigate("/");
     }
@@ -87,7 +89,10 @@ const LoginPage = () => {
               type="email"
               placeholder="Enter your email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (loginError) setLoginError("");
+              }}
               className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
@@ -98,7 +103,10 @@ const LoginPage = () => {
               type={showPassword ? "text" : "password"}
               placeholder="Enter your password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (loginError) setLoginError("");
+              }}
               className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
@@ -109,7 +117,7 @@ const LoginPage = () => {
               id="showPassword"
               checked={showPassword}
               onChange={(e) => setShowPassword(e.target.checked)}
-              className="w-4 h-4 cursor-pointer"
+              className="w-6 h-6 sm:w-6 sm:h-6 cursor-pointer"
             />
             <label htmlFor="showPassword" className="text-sm text-muted-foreground cursor-pointer select-none">
               Show password
@@ -143,6 +151,12 @@ const LoginPage = () => {
               Sign Up
             </button>
           </p>
+
+          {loginError && (
+            <p className="text-sm text-destructive mt-1" role="alert" aria-live="polite">
+              {loginError}
+            </p>
+          )}
         </form>
 
         {/* Forgot Password Modal */}

@@ -10,6 +10,7 @@ const authRoutes = require("./routes/auth");
 const profileRoutes = require("./routes/profiles");
 const followRoutes = require("./routes/follows");
 const uploadRoutes = require("./routes/uploads");
+const letterRoutes = require("./routes/letters");
 
 const app = express();
 
@@ -59,6 +60,7 @@ app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/profiles", profileRoutes);
 app.use("/api/follows", followRoutes);
 app.use("/api/uploads", uploadLimiter, uploadRoutes);
+app.use("/api/letters", letterRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error(err);

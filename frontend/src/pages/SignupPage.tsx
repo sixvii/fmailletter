@@ -125,7 +125,7 @@ const SignupPage = () => {
               id="showPasswordSignup"
               checked={showPassword}
               onChange={(e) => setShowPassword(e.target.checked)}
-              className="w-4 h-4 cursor-pointer"
+              className="w-6 h-6 sm:w-6 sm:h-6 cursor-pointer"
             />
             <label htmlFor="showPasswordSignup" className="text-sm text-muted-foreground cursor-pointer select-none">
               Show password

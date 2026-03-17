@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock, Lock, Send, User, Phone } from "lucide-react";
-import { saveSentLetter, Letter } from "@/lib/letters";
+import { createLetter } from "@/lib/letters";
 import { toast } from "@/hooks/use-toast";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
@@ -22,6 +22,7 @@ const CreateLetterPage = () => {
   const [deliveryTime, setDeliveryTime] = useState("");
   const [isLocked, setIsLocked] = useState(true);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     const state = location.state as { recipientName?: string; recipientPhone?: string } | null;
@@ -34,29 +35,38 @@ const CreateLetterPage = () => {
     }
   }, [location.state]);
 
-  const handleSend = () => {
-    const letter: Letter = {
-      id: crypto.randomUUID(),
-      title,
-      body,
-      sentDate: new Date().toISOString(),
-      deliveryDate: deliveryTime
+  const handleSend = async () => {
+    if (sending) return;
+    setSending(true);
+    try {
+      const deliveryISO = deliveryTime
         ? new Date(`${deliveryDate}T${deliveryTime}`).toISOString()
-        : new Date(deliveryDate).toISOString(),
-      isLocked,
-      senderUsername: profile?.username || undefined,
-      recipientPhone: recipientPhone || undefined,
-      recipientName: recipientName || undefined,
-      status: "sent",
-      attachments: attachments.length > 0 ? attachments : undefined,
-    };
-    saveSentLetter(letter);
-    scheduleLetterNotification(title, letter.deliveryDate, recipientName || undefined);
-    toast({
-      title: "✉️ Letter Scheduled!",
-      description: `"${title}" will be delivered on ${new Date(deliveryDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`,
-    });
-    navigate("/");
+        : new Date(deliveryDate).toISOString();
+
+      await createLetter({
+        title,
+        body,
+        deliveryDate: deliveryISO,
+        isLocked,
+        recipientName: recipientName || (profile?.username ?? ""),
+        recipientPhone: recipientPhone || undefined,
+        attachments: attachments.length > 0 ? attachments : undefined,
+      });
+      scheduleLetterNotification(title, deliveryISO, recipientName || undefined);
+      toast({
+        title: "✉️ Letter Scheduled!",
+        description: `"${title}" will be delivered on ${new Date(deliveryDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`,
+      });
+      navigate("/");
+    } catch (err) {
+      toast({
+        title: "Failed to send letter",
+        description: err instanceof Error ? err.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -190,11 +200,11 @@ const CreateLetterPage = () => {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleSend}
-            disabled={!title || !deliveryDate}
+            disabled={!title || !deliveryDate || sending}
             className="w-full py-4 rounded-lg bg-primary text-primary-foreground font-semibold text-[15px] flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed mt-2"
           >
             <Send size={18} />
-            Schedule Letter
+            {sending ? "Sending…" : "Schedule Letter"}
           </motion.button>
         </motion.div>
       </div>

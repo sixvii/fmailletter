@@ -109,7 +109,7 @@ const FollowPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background pb-28 overflow-x-hidden">
       <div className="max-w-5xl mx-auto px-5">
         <div className="sticky top-0 z-40 bg-background pt-2 pb-4">
           <motion.h1
@@ -121,14 +121,14 @@ const FollowPage = () => {
           </motion.h1>
 
           {/* Search */}
-          <div className="bg-card rounded-[10px] px-4 py-3 flex items-center gap-3">
+          <div className="w-full bg-card rounded-[10px] px-4 py-3 flex items-center gap-3 overflow-hidden">
             <Search size={16} className="text-muted-foreground" />
             <input
               type="text"
               placeholder="Search by username, name, or phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+              className="flex-1 min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
         </div>

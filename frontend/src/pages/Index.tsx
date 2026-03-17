@@ -4,37 +4,28 @@ import { motion } from "framer-motion";
 import HighlightCard from "@/components/HighlightCard";
 import LetterCard from "@/components/LetterCard";
 import BottomNav from "@/components/BottomNav";
-import { getSentLetters, processDeliveries, isDelivered } from "@/lib/letters";
+import { fetchSentLetters, isDelivered, Letter } from "@/lib/letters";
 import { useState, useEffect } from "react";
-import { toast } from "@/hooks/use-toast";
-import { sendLetterDeliveryNotification } from "@/lib/notifications";
 import { useAuth } from "@/hooks/use-auth";
 
 const SentPage = () => {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
-  const [letters, setLetters] = useState(getSentLetters());
+  const [letters, setLetters] = useState<Letter[]>([]);
 
   useEffect(() => {
-    const runDeliveryCheck = () => {
-      const delivered = processDeliveries();
-      setLetters(getSentLetters());
+    if (!user) return;
+    fetchSentLetters()
+      .then(setLetters)
+      .catch(() => {});
 
-      if (delivered.length > 0) {
-        delivered.forEach((l) => {
-          sendLetterDeliveryNotification(l.title, l.recipientName);
-          toast({
-            title: "📬 Letter Delivered!",
-            description: `"${l.title}" has been delivered.`,
-          });
-        });
-      }
-    };
-
-    runDeliveryCheck();
-    const interval = setInterval(runDeliveryCheck, 30_000);
+    const interval = setInterval(() => {
+      fetchSentLetters()
+        .then(setLetters)
+        .catch(() => {});
+    }, 30_000);
     return () => clearInterval(interval);
-  }, []);
+  }, [user]);
 
   if (!loading && !user) {
     return <Navigate to="/login" replace />;

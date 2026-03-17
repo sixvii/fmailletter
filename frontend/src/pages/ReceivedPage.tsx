@@ -2,7 +2,7 @@ import { Mail, Unlock, Lock, Reply, Sparkles, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
-import { getReceivedLetters, clearUnread, formatDate, formatDateTime, isDelivered } from "@/lib/letters";
+import { fetchReceivedLetters, markLetterRead, formatDate, formatDateTime, Letter } from "@/lib/letters";
 import { useState, useEffect, useRef } from "react";
 import LetterAttachments from "@/components/LetterAttachments";
 import { isPasscodeEnabled, verifyPasscode } from "@/lib/passcode";
@@ -10,7 +10,7 @@ import { isPasscodeEnabled, verifyPasscode } from "@/lib/passcode";
 const ReceivedPage = () => {
   const navigate = useNavigate();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [letters, setLetters] = useState(getReceivedLetters());
+  const [letters, setLetters] = useState<Letter[]>([]);
   const [unlocking, setUnlocking] = useState<string | null>(null);
   const [showPasscodePrompt, setShowPasscodePrompt] = useState(false);
   const [passcodeDigits, setPasscodeDigits] = useState(["", "", "", ""]);
@@ -20,7 +20,9 @@ const ReceivedPage = () => {
   const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--letter-accent').trim() || '#D87D35';
 
   useEffect(() => {
-    clearUnread();
+    fetchReceivedLetters()
+      .then(setLetters)
+      .catch(() => {});
   }, []);
 
   const openLetterContent = (letterId: string) => {
@@ -28,6 +30,7 @@ const ReceivedPage = () => {
     setTimeout(() => {
       setUnlocking(null);
       setOpenId(letterId);
+      markLetterRead(letterId);
     }, 600);
   };
 
@@ -137,83 +140,110 @@ const ReceivedPage = () => {
                 className="rounded-[13px] p-4 cursor-pointer active:scale-[0.98] transition-transform border-0"
                 style={{ backgroundColor: accentColor }}
               >
-                <div className="flex justify-between items-start">
-                  <div>
-                    {i === 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white bg-white/20 px-2 py-1 rounded-[7px] mb-2 mr-2">
-                        <Sparkles size={12} />
-                        Latest Letter
-                      </span>
-                    )}
-                    <span className="text-xs text-white">
-                      Delivered {formatDateTime(letter.deliveryDate)}
-                    </span>
-                    <h4 className="text-[15px] font-medium text-white mt-1">
-                      {letter.title}
-                    </h4>
-                  </div>
-                  <AnimatePresence mode="wait">
-                    {unlocking === letter.id ? (
-                      <motion.div
-                        key="unlocking"
-                        initial={{ rotate: -20, scale: 1.2 }}
-                        animate={{ rotate: 0, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.4 }}
-                      >
-                        <Unlock size={16} className="text-white mt-1" />
-                      </motion.div>
-                    ) : openId === letter.id ? (
-                      <motion.div key="open" initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                        <Unlock size={16} className="text-white mt-1" />
-                      </motion.div>
+                <div className="flex items-start gap-3">
+                  {/* Sender avatar — left side */}
+                  <div className="shrink-0">
+                    {letter.senderAvatarUrl ? (
+                      <img
+                        src={letter.senderAvatarUrl}
+                        alt={letter.senderName || letter.senderUsername || "Sender"}
+                        className="w-10 h-10 rounded-full object-cover ring-2 ring-white/30"
+                      />
                     ) : (
-                      <Lock size={16} className="text-white mt-1" />
+                      <div className="w-10 h-10 rounded-full bg-white/20 ring-2 ring-white/30 flex items-center justify-center">
+                        <span className="text-white text-sm font-semibold">
+                          {(letter.senderName || letter.senderUsername || "?").charAt(0).toUpperCase()}
+                        </span>
+                      </div>
                     )}
-                  </AnimatePresence>
-                </div>
-                <AnimatePresence>
-                  {openId === letter.id && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <p className="text-sm text-white mt-3 leading-relaxed">
-                        {letter.body}
-                      </p>
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <LetterAttachments attachments={letter.attachments} />
-                      </div>
-                      {(letter.senderUsername || letter.recipientName) && (
-                        <p className="text-xs text-white mt-2">
-                          From: {letter.senderUsername ? `@${letter.senderUsername.replace(/^@+/, "")}` : letter.recipientName}
+                  </div>
+
+                  {/* Letter info */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        {i === 0 && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-white bg-white/20 px-2 py-1 rounded-[7px] mb-1.5">
+                            <Sparkles size={12} />
+                            Latest Letter
+                          </span>
+                        )}
+                        <p className="text-xs text-white/80 font-medium truncate">
+                          {letter.senderName || (letter.senderUsername ? `@${letter.senderUsername}` : "Unknown")}
                         </p>
-                      )}
-                      <p className="text-xs text-white/70 mt-2">
-                        Sent {formatDate(letter.sentDate)}
-                      </p>
-                      <div className="mt-3 p-3 rounded-lg bg-white/10 border border-white/20 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-white">Send a reply</p>
-                          <p className="text-xs text-white/70">Write back with text, media, or voice note.</p>
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(`/reply/${letter.id}`);
-                          }}
-                          className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-[11px] bg-white/20 border border-white text-white text-sm font-medium"
-                        >
-                          <Reply size={14} />
-                          Reply
-                          <ArrowRight size={14} />
-                        </button>
+                        <h4 className="text-[15px] font-medium text-white mt-0.5 truncate">
+                          {letter.title}
+                        </h4>
+                        <span className="text-xs text-white/60">
+                          Delivered {formatDateTime(letter.deliveryDate)}
+                        </span>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                      <AnimatePresence mode="wait">
+                        {unlocking === letter.id ? (
+                          <motion.div
+                            key="unlocking"
+                            initial={{ rotate: -20, scale: 1.2 }}
+                            animate={{ rotate: 0, scale: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.4 }}
+                          >
+                            <Unlock size={16} className="text-white mt-1 shrink-0" />
+                          </motion.div>
+                        ) : openId === letter.id ? (
+                          <motion.div key="open" initial={{ scale: 0 }} animate={{ scale: 1 }}>
+                            <Unlock size={16} className="text-white mt-1 shrink-0" />
+                          </motion.div>
+                        ) : (
+                          <Lock size={16} className="text-white mt-1 shrink-0" />
+                        )}
+                      </AnimatePresence>
+                    </div>
+
+                    <AnimatePresence>
+                      {openId === letter.id && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="overflow-hidden"
+                        >
+                          <p className="text-sm text-white mt-3 leading-relaxed">
+                            {letter.body}
+                          </p>
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <LetterAttachments attachments={letter.attachments} />
+                          </div>
+                          {(letter.senderUsername || letter.recipientName) && (
+                            <p className="text-xs text-white mt-2">
+                              From: {letter.senderUsername ? `@${letter.senderUsername.replace(/^@+/, "")}` : letter.recipientName}
+                            </p>
+                          )}
+                          <p className="text-xs text-white/70 mt-2">
+                            Sent {formatDate(letter.sentDate)}
+                          </p>
+                      <div className="mt-3 p-3 rounded-lg bg-white/10 border border-white/20 flex items-center justify-between gap-3">
+                          <div className="mt-3 p-3 rounded-lg bg-white/10 border border-white/20 flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-white">Send a reply</p>
+                              <p className="text-xs text-white/70">Write back with text, media, or voice note.</p>
+                            </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/reply/${letter.id}`);
+                              }}
+                              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-[11px] bg-white/20 border border-white text-white text-sm font-medium"
+                            >
+                              <Reply size={14} />
+                              Reply
+                              <ArrowRight size={14} />
+                            </button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>{/* end flex-1 */}
+                </div>{/* end flex items-start gap-3 */}
               </motion.div>
             ))}
           </div>

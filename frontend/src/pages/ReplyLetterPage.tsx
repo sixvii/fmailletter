@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock, Lock, Send, MessageSquareQuote } from "lucide-react";
-import { saveSentLetter, getReceivedLetters, Letter } from "@/lib/letters";
+import { createLetter, fetchLetter, Letter } from "@/lib/letters";
 import { toast } from "@/hooks/use-toast";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
@@ -16,54 +16,75 @@ const ReplyLetterPage = () => {
   const { theme } = useTheme();
   const { profile } = useAuth();
 
-  const originalLetter = getReceivedLetters().find((l) => l.id === id);
-
-  const [title, setTitle] = useState(
-    originalLetter ? `Re: ${originalLetter.title}` : ""
-  );
+  const [originalLetter, setOriginalLetter] = useState<Letter | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [deliveryTime, setDeliveryTime] = useState("");
   const [isLocked, setIsLocked] = useState(true);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [sending, setSending] = useState(false);
 
-  if (!originalLetter) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center px-5">
-        <p className="text-muted-foreground text-[15px]">Original letter not found</p>
-        <button
-          onClick={() => navigate(-1)}
-          className="mt-4 px-6 py-3 rounded-full bg-primary text-primary-foreground font-medium text-[15px]"
-        >
-          Go back
-        </button>
-      </div>
-    );
+  useEffect(() => {
+    if (!id) return;
+    fetchLetter(id)
+      .then((l) => {
+        setOriginalLetter(l);
+        setTitle(`Re: ${l.title}`);
+      })
+      .catch(() => setLoadError(true));
+  }, [id]);
+
+  if (loadError || (!originalLetter && id)) {
+    if (loadError) {
+      return (
+        <div className="min-h-screen bg-background flex flex-col items-center justify-center px-5">
+          <p className="text-muted-foreground text-[15px]">Original letter not found</p>
+          <button
+            onClick={() => navigate(-1)}
+            className="mt-4 px-6 py-3 rounded-full bg-primary text-primary-foreground font-medium text-[15px]"
+          >
+            Go back
+          </button>
+        </div>
+      );
+    }
+    return null; // loading
   }
 
-  const handleSend = () => {
-    const letter: Letter = {
-      id: crypto.randomUUID(),
-      title,
-      body,
-      sentDate: new Date().toISOString(),
-      deliveryDate: deliveryTime
+  const handleSend = async () => {
+    if (!originalLetter || sending) return;
+    setSending(true);
+    try {
+      const deliveryISO = deliveryTime
         ? new Date(`${deliveryDate}T${deliveryTime}`).toISOString()
-        : new Date(deliveryDate).toISOString(),
-      isLocked,
-      senderUsername: profile?.username || undefined,
-      recipientName: originalLetter.recipientName || undefined,
-      recipientPhone: originalLetter.recipientPhone || undefined,
-      status: "sent",
-      attachments: attachments.length > 0 ? attachments : undefined,
-    };
-    saveSentLetter(letter);
-    scheduleLetterNotification(title, letter.deliveryDate, originalLetter.recipientName || undefined);
-    toast({
-      title: "✉️ Reply Scheduled!",
-      description: `"${title}" will be delivered on ${new Date(letter.deliveryDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`,
-    });
-    navigate("/received");
+        : new Date(deliveryDate).toISOString();
+
+      await createLetter({
+        title,
+        body,
+        deliveryDate: deliveryISO,
+        isLocked,
+        recipientName: originalLetter.senderUsername || originalLetter.recipientName || (profile?.username ?? ""),
+        recipientPhone: originalLetter.recipientPhone || undefined,
+        attachments: attachments.length > 0 ? attachments : undefined,
+      });
+      scheduleLetterNotification(title, deliveryISO, originalLetter.recipientName || undefined);
+      toast({
+        title: "✉️ Reply Scheduled!",
+        description: `"${title}" will be delivered on ${new Date(deliveryDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.`,
+      });
+      navigate("/received");
+    } catch (err) {
+      toast({
+        title: "Failed to send reply",
+        description: err instanceof Error ? err.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -190,11 +211,11 @@ const ReplyLetterPage = () => {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleSend}
-            disabled={!title || !deliveryDate}
+            disabled={!title || !deliveryDate || sending}
             className="w-full py-4 rounded-lg bg-primary text-primary-foreground font-semibold text-[15px] flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed mt-2"
           >
             <Send size={18} />
-            Schedule Reply
+            {sending ? "Sending…" : "Schedule Reply"}
           </motion.button>
         </motion.div>
       </div>
