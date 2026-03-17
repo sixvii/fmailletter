@@ -82,6 +82,11 @@ export async function fetchLetter(id: string): Promise<Letter> {
   return data.letter;
 }
 
+export async function fetchReplies(letterId: string): Promise<Letter[]> {
+  const data = await apiRequest<{ replies: Letter[] }>(`/letters/${letterId}/replies`, { auth: true });
+  return data.replies;
+}
+
 export interface CreateLetterInput {
   title: string;
   body: string;
@@ -90,6 +95,7 @@ export interface CreateLetterInput {
   recipientName: string;
   recipientPhone?: string;
   attachments?: LetterAttachment[];
+  replyTo?: string;
 }
 
 export async function createLetter(input: CreateLetterInput): Promise<Letter> {

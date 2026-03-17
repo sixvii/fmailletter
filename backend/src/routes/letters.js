@@ -35,7 +35,7 @@ function mapLetterOut(letter, currentUserId) {
 // Create a letter
 router.post("/", auth, async (req, res) => {
   try {
-    const { title, body, deliveryDate, isLocked, recipientName, recipientPhone, attachments } = req.body;
+    const { title, body, deliveryDate, isLocked, recipientName, recipientPhone, attachments, replyTo } = req.body;
 
     if (!title || !body || !deliveryDate || !recipientName) {
       return res.status(400).json({ message: "title, body, deliveryDate, and recipientName are required" });
@@ -56,6 +56,7 @@ router.post("/", auth, async (req, res) => {
       deliveryDate: new Date(deliveryDate),
       isLocked: isLocked !== false,
       attachments: Array.isArray(attachments) ? attachments : [],
+      replyTo: replyTo || null,
     });
 
     return res.status(201).json({ letter: mapLetterOut(letter, req.user._id) });
@@ -92,6 +93,16 @@ router.get("/received/unread-count", auth, async (req, res) => {
 });
 
 // Get received letters (only delivered)
+// Get replies for a letter
+router.get("/:id/replies", auth, async (req, res) => {
+  try {
+    const letterId = req.params.id;
+    const replies = await Letter.find({ replyTo: letterId }).sort({ createdAt: 1 });
+    return res.json({ replies: replies.map((l) => mapLetterOut(l, req.user._id)) });
+  } catch (error) {
+    return res.status(500).json({ message: "Failed to fetch replies", error: error.message });
+  }
+});
 router.get("/received", auth, async (req, res) => {
   try {
     const username = req.user.username;

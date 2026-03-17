@@ -69,6 +69,7 @@ const ReplyLetterPage = () => {
         recipientName: originalLetter.senderUsername || originalLetter.recipientName || (profile?.username ?? ""),
         recipientPhone: originalLetter.recipientPhone || undefined,
         attachments: attachments.length > 0 ? attachments : undefined,
+        replyTo: originalLetter.id,
       });
       scheduleLetterNotification(title, deliveryISO, originalLetter.recipientName || undefined);
       toast({
@@ -88,8 +89,8 @@ const ReplyLetterPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28">
-      <div className="max-w-5xl mx-auto px-5 pt-10">
+    <div className="min-h-screen bg-background pb-28 overflow-x-hidden">
+      <div className="w-full max-w-5xl mx-auto px-5 md:pt-6 pt-3">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -101,7 +102,7 @@ const ReplyLetterPage = () => {
           >
             <ArrowLeft size={18} className="text-foreground" />
           </button>
-          <h1 className="text-2xl font-bold text-foreground">Reply Letter</h1>
+          <h1 className="md:text-2xl text-[18px] font-bold text-foreground">Reply Letter</h1>
         </motion.div>
 
         {/* Original letter preview */}
@@ -148,7 +149,7 @@ const ReplyLetterPage = () => {
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={6}
-              className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none resize-none leading-relaxed"
+              className="w-full bg-transparent text-[16px] text-foreground placeholder:text-muted-foreground/50 outline-none resize-none leading-relaxed"
             />
           </div>
 

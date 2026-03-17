@@ -2,6 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Lock, Unlock, Send, User, Phone, Calendar, Trash2 } from "lucide-react";
 import { fetchLetter, deleteLetter, markLetterRead, calculateProgress, formatDate, formatDateTime, getCountdownText, isDelivered, Letter } from "@/lib/letters";
+import { fetchReplies } from "@/lib/letters";
 import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
 import LetterAttachments from "@/components/LetterAttachments";
@@ -14,6 +15,7 @@ const LetterDetailPage = () => {
   const [unlocked, setUnlocked] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [replies, setReplies] = useState<Letter[]>([]);
 
   useEffect(() => {
     if (!id) return;
@@ -23,6 +25,7 @@ const LetterDetailPage = () => {
         const isSender = l.isSender ?? false;
         if (isDelivered(l.deliveryDate)) setUnlocked(true);
         if (!isSender) markLetterRead(id);
+        fetchReplies(id).then(setReplies);
       })
       .catch(() => setNotFound(true));
   }, [id]);
@@ -79,6 +82,7 @@ const LetterDetailPage = () => {
       });
     }
   };
+
 
   return (
     <div className="min-h-screen bg-background pb-10">
@@ -229,6 +233,28 @@ const LetterDetailPage = () => {
       </div>
 
       {/* Delete Confirmation Modal */}
+            {/* Replies Section */}
+            {replies.length > 0 && (
+              <div className="max-w-5xl mx-auto px-5 mt-8">
+                <h3 className="text-[15px] font-semibold text-muted-foreground mb-3">Replies</h3>
+                <div className="flex flex-col gap-4">
+                  {replies.map((reply) => (
+                    <div key={reply.id} className="bg-card rounded-lg p-4 border border-primary/10">
+                      <div className="flex items-center gap-2 mb-2">
+                        <User size={14} className="text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">{reply.senderUsername || reply.senderName || "Unknown"}</span>
+                        <Calendar size={14} className="text-muted-foreground ml-2" />
+                        <span className="text-xs text-muted-foreground">{formatDateTime(reply.sentDate)}</span>
+                      </div>
+                      <div className="text-[15px] text-foreground leading-relaxed whitespace-pre-wrap mb-2">{reply.body}</div>
+                      {reply.attachments && reply.attachments.length > 0 && (
+                        <LetterAttachments attachments={reply.attachments} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
       <AnimatePresence>
         {showDeleteConfirm && (
           <motion.div
@@ -272,3 +298,15 @@ const LetterDetailPage = () => {
 };
 
 export default LetterDetailPage;
+function setUnlocking(arg0: boolean) {
+  throw new Error("Function not implemented.");
+}
+
+function setUnlocked(arg0: boolean) {
+  throw new Error("Function not implemented.");
+}
+
+function navigate(arg0: number) {
+  throw new Error("Function not implemented.");
+}
+

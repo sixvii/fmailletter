@@ -21,6 +21,7 @@ const letterSchema = new mongoose.Schema(
     isLocked: { type: Boolean, default: true },
     isRead: { type: Boolean, default: false },
     attachments: { type: [attachmentSchema], default: [] },
+    replyTo: { type: mongoose.Schema.Types.ObjectId, ref: "Letter", default: null },
   },
   { timestamps: true }
 );
