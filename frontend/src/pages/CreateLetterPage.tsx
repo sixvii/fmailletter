@@ -70,7 +70,7 @@ const CreateLetterPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       <div className="max-w-5xl mx-auto px-5 pt-10 pb-10">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
@@ -93,51 +93,52 @@ const CreateLetterPage = () => {
           className="flex flex-col gap-4"
         >
           {/* Recipient */}
-          <div className="bg-card rounded-lg p-4">
+          <div className="bg-card rounded-lg p-4 w-full overflow-hidden">
             <label className="text-sm text-muted-foreground mb-2 block">Recipient</label>
-            <div className="flex items-center gap-3 mb-3">
-              <User size={16} className="text-muted-foreground" />
+            <div className="flex items-center gap-3 mb-3 min-w-0">
+              <User size={16} className="text-muted-foreground shrink-0" />
               <input
                 type="text"
                 placeholder="Recipient name (or yourself)"
                 value={recipientName}
                 onChange={(e) => setRecipientName(e.target.value)}
-                className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+                className="block flex-1 basis-0 min-w-0 max-w-full bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
               />
             </div>
-            <div className="flex items-center gap-3">
-              <Phone size={16} className="text-muted-foreground" />
+            <div className="flex items-center gap-3 min-w-0">
+              <Phone size={16} className="text-muted-foreground shrink-0" />
               <input
                 type="tel"
                 placeholder="Phone number "
                 value={recipientPhone}
                 onChange={(e) => setRecipientPhone(e.target.value)}
-                className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+                inputMode="tel"
+                className="block flex-1 basis-0 min-w-0 max-w-full bg-transparent text-[17px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
               />
             </div>
           </div>
 
           {/* Title */}
-          <div className="bg-card rounded-lg p-4">
+          <div className="bg-card rounded-lg p-4 w-full overflow-hidden">
             <label className="text-sm text-muted-foreground mb-2 block">Title</label>
             <input
               type="text"
               placeholder="Give your letter a title..."
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-transparent text-lg font-medium text-foreground placeholder:text-muted-foreground/50 outline-none"
+              className="block w-full min-w-0 bg-transparent text-[16px] md:text-lg font-medium text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
 
           {/* Body */}
-          <div className="bg-card rounded-lg p-4">
+          <div className="bg-card rounded-lg p-4 w-full overflow-hidden">
             <label className="text-sm text-muted-foreground mb-2 block">Your Message</label>
             <textarea
               placeholder="Write your letter..."
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={6}
-              className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none resize-none leading-relaxed"
+              className="block w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none resize-none leading-relaxed"
             />
           </div>
 
@@ -148,25 +149,25 @@ const CreateLetterPage = () => {
           </div>
 
           {/* Delivery Date & Time */}
-          <div className="bg-card rounded-lg p-4">
+          <div className="bg-card rounded-lg p-4 w-full overflow-hidden">
             <label className="text-sm text-muted-foreground mb-2 block">Delivery Date</label>
-            <div className="flex items-center gap-3">
-              <Calendar size={16} className="text-primary" />
+            <div className="flex items-center gap-3 min-w-0">
+              <Calendar size={16} className="text-primary shrink-0" />
               <input
                 type="date"
                 value={deliveryDate}
                 onChange={(e) => setDeliveryDate(e.target.value)}
                 min={new Date().toISOString().split("T")[0]}
-                className={`flex-1 bg-transparent text-[15px] text-foreground outline-none ${theme === "dark" ? "[color-scheme:dark]" : "[color-scheme:light]"}`}
+                className={`block flex-1 min-w-0 w-full bg-transparent text-[16px] md:text-[15px] text-foreground outline-none ${theme === "dark" ? "[color-scheme:dark]" : "[color-scheme:light]"}`}
               />
             </div>
-            <div className="flex items-center gap-3 mt-3">
-              <Clock size={16} className="text-primary" />
+            <div className="flex items-center gap-3 mt-3 min-w-0">
+              <Clock size={16} className="text-primary shrink-0" />
               <input
                 type="time"
                 value={deliveryTime}
                 onChange={(e) => setDeliveryTime(e.target.value)}
-                className={`flex-1 bg-transparent text-[15px] text-foreground outline-none ${theme === "dark" ? "[color-scheme:dark]" : "[color-scheme:light]"}`}
+                className={`block flex-1 min-w-0 w-full bg-transparent text-[16px] md:text-[15px] text-foreground outline-none ${theme === "dark" ? "[color-scheme:dark]" : "[color-scheme:light]"}`}
               />
             </div>
           </div>

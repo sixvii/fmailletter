@@ -21,13 +21,13 @@ const robots = [
 
 const AppStartupLoader = () => {
   return (
-    <div className="fixed inset-0 z-[120] overflow-hidden bg-background">
+    <div className="fixed inset-0 z-[120] overflow-hidden bg-black">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.08),_transparent_38%),radial-gradient(circle_at_bottom,_rgba(255,255,255,0.05),_transparent_42%)]" />
       <div className="relative flex min-h-screen flex-col items-center justify-center px-6">
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
-          className="relative flex h-48 w-48 items-center justify-center sm:h-56 sm:w-56"
+          className="relative flex h-48 w-48 items-center justify-center sm:h-36 sm:w-36"
         >
           <div className="absolute h-32 w-32 rounded-full border border-white/10 sm:h-36 sm:w-36" />
           <div className="absolute h-44 w-44 rounded-full border border-dashed border-white/15 sm:h-32 sm:w-32" />

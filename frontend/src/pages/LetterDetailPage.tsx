@@ -84,7 +84,7 @@ const LetterDetailPage = () => {
     <div className="min-h-screen bg-background pb-10">
       <div className="max-w-5xl mx-auto px-5">
         {/* Header */}
-        <div className="sticky top-0 z-40 bg-background pt-14 pb-4">
+        <div className="sticky top-0 z-40 bg-background pt-2 md:pt-6 pb-4">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}

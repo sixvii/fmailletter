@@ -115,7 +115,7 @@ const FollowPage = () => {
           <motion.h1
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-[34px] font-bold text-foreground mb-4"
+            className="md:text-[34px] text-[18.5px] font-bold text-foreground mb-4"
           >
             Follow
           </motion.h1>

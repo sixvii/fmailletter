@@ -221,7 +221,6 @@ const ReceivedPage = () => {
                           <p className="text-xs text-white/70 mt-2">
                             Sent {formatDate(letter.sentDate)}
                           </p>
-                      <div className="mt-3 p-3 rounded-lg bg-white/10 border border-white/20 flex items-center justify-between gap-3">
                           <div className="mt-3 p-3 rounded-lg bg-white/10 border border-white/20 flex items-center justify-between gap-3">
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-white">Send a reply</p>

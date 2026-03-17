@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, User, Phone, Mail, AtSign, Save } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "@/hooks/use-toast";
-import { getSentLetters } from "@/lib/letters";
+import { fetchSentLetters } from "@/lib/letters";
 import { apiRequest } from "@/lib/api";
 
 const ProfilePage = () => {
@@ -15,6 +15,14 @@ const ProfilePage = () => {
   const [username, setUsername] = useState(profile?.username || "");
   const [phone, setPhone] = useState(profile?.phone || "");
   const [saving, setSaving] = useState(false);
+  const [letterCount, setLetterCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchSentLetters()
+      .then((letters) => setLetterCount(letters.length))
+      .catch(() => setLetterCount(0));
+  }, [user]);
 
   const handleSave = async () => {
     if (!user) return;
@@ -37,7 +45,6 @@ const ProfilePage = () => {
 
   const displayName = profile?.name || "User";
   const initial = displayName[0]?.toUpperCase() || "U";
-  const letterCount = getSentLetters().length;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

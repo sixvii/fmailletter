@@ -35,7 +35,7 @@ const SignupPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex overflow-x-hidden">
       {/* Left side - Image (hidden on small screens) */}
       <div className="hidden lg:w-1/4 lg:flex lg:items-center lg:justify-center lg:h-screen relative overflow-hidden">
         <img src="/letterimage.png" alt="Letter" className="w-full h-full object-cover" />
@@ -46,11 +46,11 @@ const SignupPage = () => {
       </div>
 
       {/* Right side - Form */}
-      <div className="w-full lg:w-3/4 flex items-center justify-start px-5 lg:pl-32 lg:pr-10">
+      <div className="w-full lg:w-3/4 flex items-center justify-start px-5 lg:pl-32 lg:pr-10 overflow-x-hidden">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-sm"
+          className="w-full max-w-sm overflow-x-hidden"
         >
           <div className="flex flex-col items-start mb-3">
             <h1 className="text-[28px] font-semibold leading-tight text-foreground lg:hidden">
@@ -67,7 +67,7 @@ const SignupPage = () => {
               placeholder="Enter your full name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+              className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
 
@@ -78,7 +78,7 @@ const SignupPage = () => {
               placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+              className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
 
@@ -89,7 +89,7 @@ const SignupPage = () => {
               placeholder="+1 (555) 123-4567"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+              className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
 
@@ -98,7 +98,7 @@ const SignupPage = () => {
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="w-full bg-transparent text-[15px] text-foreground outline-none [&>option]:bg-card [&>option]:text-foreground"
+              className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground outline-none [&>option]:bg-card [&>option]:text-foreground"
             >
               <option value="" disabled>Select gender</option>
               <option value="male">Male</option>
@@ -115,7 +115,7 @@ const SignupPage = () => {
               placeholder="Create a password (6+ characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+              className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
 

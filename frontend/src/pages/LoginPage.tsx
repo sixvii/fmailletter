@@ -58,7 +58,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex overflow-x-hidden">
       {/* Left side - Image (hidden on small screens) */}
       <div className="hidden lg:w-1/4 lg:flex lg:items-center lg:justify-center lg:h-screen relative overflow-hidden">
         <img src="/letterimage.png" alt="Letter" className="w-full h-full object-cover" />
@@ -69,11 +69,11 @@ const LoginPage = () => {
       </div>
 
       {/* Right side - Form */}
-      <div className="w-full lg:w-3/4 flex items-center justify-start px-5 lg:pl-32 lg:pr-10">
+      <div className="w-full lg:w-3/4 flex items-center justify-start px-5 lg:pl-32 lg:pr-10 overflow-x-hidden">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-sm"
+          className="w-full max-w-sm overflow-x-hidden"
         >
           <div className="flex flex-col items-start mb-10">
             <h1 className="text-[28px] font-semibold leading-tight text-foreground lg:hidden">
@@ -93,7 +93,7 @@ const LoginPage = () => {
                 setEmail(e.target.value);
                 if (loginError) setLoginError("");
               }}
-              className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+              className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
 
@@ -107,7 +107,7 @@ const LoginPage = () => {
                 setPassword(e.target.value);
                 if (loginError) setLoginError("");
               }}
-              className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+              className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
             />
           </div>
 
@@ -189,7 +189,7 @@ const LoginPage = () => {
                       placeholder="you@example.com"
                       value={forgotEmail}
                       onChange={(e) => setForgotEmail(e.target.value)}
-                      className="w-full bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
+                      className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground placeholder:text-muted-foreground/50 outline-none"
                     />
                   </div>
                   <motion.button
