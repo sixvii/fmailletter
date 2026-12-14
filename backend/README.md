@@ -54,3 +54,6 @@ VITE_API_URL=http://localhost:4000/api
 - `POST /api/follows/:userId`
 - `DELETE /api/follows/:followId`
 - `POST /api/uploads` (multipart form field: `file`)
+
+
+mongodb+srv://xivi9x:letterfuture@cluster0.6vcpjpu.mongodb.net/cluster0?appName=Cluster0

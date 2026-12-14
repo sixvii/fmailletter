@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { apiRequest, clearAuthToken, getAuthToken, setAuthToken } from "@/lib/api";
+import { ApiError, apiRequest, clearAuthToken, getAuthToken, setAuthToken, warmupApi } from "@/lib/api";
 import { removePasscode } from "@/lib/passcode";
 
 const AUTH_USER_ID_KEY = "auth_user_id";
@@ -72,24 +72,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    const cachedUserId = localStorage.getItem(AUTH_USER_ID_KEY);
+    if (cachedUserId) {
+      setUser({ id: cachedUserId, email: "" });
+      setSession({ token });
+    }
+
     try {
       const data = await apiRequest<{ user: Profile; profile: Profile }>("/auth/me", { auth: true });
+      if (getAuthToken() !== token) return;
       setUser({ id: data.user.id, email: data.user.email || "" });
       setSession({ token });
       setProfile(data.profile);
       persistAuthIdentity(data.profile);
-    } catch {
-      clearAuthToken();
-      persistAuthIdentity(null);
-      setUser(null);
-      setSession(null);
-      setProfile(null);
+    } catch (error) {
+      if (getAuthToken() === token) {
+        if (error instanceof ApiError && error.status === 401) {
+          clearAuthToken();
+          persistAuthIdentity(null);
+          setUser(null);
+          setSession(null);
+          setProfile(null);
+        }
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    void warmupApi().catch((error) => {
+      console.warn("API warm-up failed", error);
+    });
     hydrateFromAuth();
   }, []);
 
@@ -98,10 +112,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await apiRequest<{ token: string; user: Profile; profile: Profile }>("/auth/signup", {
         method: "POST",
         body: JSON.stringify({
-          email,
+          email: email.trim().toLowerCase(),
           password,
-          name: meta?.name || "User",
-          phone: meta?.phone || null,
+          name: meta?.name?.trim() || "User",
+          phone: meta?.phone?.trim() || null,
           gender: meta?.gender || null,
         }),
       });
@@ -110,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("accent_color");
       setAuthToken(data.token);
       setSession({ token: data.token });
-      setUser({ id: data.user.id, email: data.user.email || email });
+      setUser({ id: data.user.id, email: data.user.email || email.trim().toLowerCase() });
       setProfile(data.profile);
       persistAuthIdentity(data.profile);
       return { error: null };
@@ -123,14 +137,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const data = await apiRequest<{ token: string; user: Profile; profile: Profile }>("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
       });
 
       removePasscode();
       localStorage.removeItem("accent_color");
       setAuthToken(data.token);
       setSession({ token: data.token });
-      setUser({ id: data.user.id, email: data.user.email || email });
+      setUser({ id: data.user.id, email: data.user.email || email.trim().toLowerCase() });
       setProfile(data.profile);
       persistAuthIdentity(data.profile);
       return { error: null };

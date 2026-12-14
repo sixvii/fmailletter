@@ -75,35 +75,14 @@ const RouteTransitionLoader = () => {
   );
 };
 
-const AppRoutes = () => (
-  <LockScreen>
-    <BrowserRouter>
-      <RouteTransitionLoader />
-      <Suspense fallback={<RouteChunkFallback />}>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/received" element={<ReceivedPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/create" element={<CreateLetterPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/letter/:id" element={<LetterDetailPage />} />
-          <Route path="/follow" element={<FollowPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/reply/:id" element={<ReplyLetterPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
-  </LockScreen>
-);
-
 const AppBootstrapGate = () => {
-  const { loading } = useAuth();
+  const { loading, user } = useAuth();
+  const location = useLocation();
+  const pathname = location.pathname.replace(/\/+$/, "") || "/";
+  const isAuthRoute = ["/login", "/signup", "/reset-password"].includes(pathname);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || !user || pathname !== "/") return;
 
     const prefetch = () => {
       void loadReceivedPage();
@@ -113,21 +92,47 @@ const AppBootstrapGate = () => {
       void loadProfilePage();
     };
 
-    if ("requestIdleCallback" in window) {
+    if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(prefetch, { timeout: 1200 });
       return () => window.cancelIdleCallback(id);
     }
 
     const timer = window.setTimeout(prefetch, 300);
     return () => window.clearTimeout(timer);
-  }, [loading]);
+  }, [loading, pathname, user]);
 
-  if (loading) {
+  if (loading && !user && !isAuthRoute) {
     return <AppStartupLoader />;
   }
 
-  return <AppRoutes />;
+  return (
+    <Suspense fallback={<RouteChunkFallback />}>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/received" element={<ReceivedPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/create" element={<CreateLetterPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/letter/:id" element={<LetterDetailPage />} />
+        <Route path="/follow" element={<FollowPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/reply/:id" element={<ReplyLetterPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  );
 };
+
+const AppRoutes = () => (
+  <LockScreen>
+    <BrowserRouter>
+      <RouteTransitionLoader />
+      <AppBootstrapGate />
+    </BrowserRouter>
+  </LockScreen>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -137,7 +142,7 @@ const App = () => (
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <AppBootstrapGate />
+          <AppRoutes />
         </TooltipProvider>
       </AuthProvider>
     </ThemeProvider>

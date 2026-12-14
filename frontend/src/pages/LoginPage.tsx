@@ -42,7 +42,7 @@ const LoginPage = () => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       setLoginError("Please fill in all fields");
       return;
     }
@@ -84,9 +84,13 @@ const LoginPage = () => {
 
         <form onSubmit={handleLogin} className="flex flex-col gap-4">
           <div className="bg-card rounded-lg p-4">
-            <label className="text-sm text-muted-foreground mb-1.5 block">Email</label>
+            <label htmlFor="login-email" className="text-sm text-muted-foreground mb-1.5 block">Email</label>
             <input
+              id="login-email"
+              name="email"
               type="email"
+              autoComplete="email"
+              required
               placeholder="Enter your email"
               value={email}
               onChange={(e) => {
@@ -98,9 +102,13 @@ const LoginPage = () => {
           </div>
 
           <div className="bg-card rounded-lg p-4">
-            <label className="text-sm text-muted-foreground mb-1.5 block">Password</label>
+            <label htmlFor="login-password" className="text-sm text-muted-foreground mb-1.5 block">Password</label>
             <input
+              id="login-password"
+              name="password"
               type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
               placeholder="Enter your password"
               value={password}
               onChange={(e) => {

@@ -7,6 +7,10 @@ const mapUserProfile = require("../utils/mapUserProfile");
 
 const router = express.Router();
 
+function normalizeEmail(email) {
+  return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
+
 async function generateUniqueUsername(baseName) {
   const base = (baseName || "user")
     .toLowerCase()
@@ -27,8 +31,10 @@ async function generateUniqueUsername(baseName) {
 router.post("/signup", async (req, res) => {
   try {
     const { email, password, name, phone, gender } = req.body;
+    const normalizedEmail = normalizeEmail(email);
+    const normalizedName = typeof name === "string" ? name.trim() : "";
 
-    if (!email || !password || !name) {
+    if (!normalizedEmail || typeof password !== "string" || !password || !normalizedName) {
       return res.status(400).json({ message: "Name, email and password are required" });
     }
 
@@ -36,26 +42,29 @@ router.post("/signup", async (req, res) => {
       return res.status(400).json({ message: "Password must be at least 6 characters" });
     }
 
-    const existing = await User.findOne({ email: email.toLowerCase() });
+    const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
       return res.status(409).json({ message: "Email already in use" });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const username = await generateUniqueUsername(name);
+    const username = await generateUniqueUsername(normalizedName);
 
     const user = await User.create({
-      email: email.toLowerCase(),
+      email: normalizedEmail,
       passwordHash,
-      name,
+      name: normalizedName,
       username,
-      phone: phone || null,
+      phone: typeof phone === "string" && phone.trim() ? phone.trim() : null,
       gender: gender || null,
     });
 
     const token = generateToken(user._id.toString());
     return res.status(201).json({ token, user: mapUserProfile(user), profile: mapUserProfile(user) });
   } catch (error) {
+    if (error.code === 11000 && error.keyPattern?.email) {
+      return res.status(409).json({ message: "Email already in use" });
+    }
     return res.status(500).json({ message: "Signup failed", error: error.message });
   }
 });
@@ -63,12 +72,13 @@ router.post("/signup", async (req, res) => {
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = normalizeEmail(email);
 
-    if (!email || !password) {
+    if (!normalizedEmail || typeof password !== "string" || !password) {
       return res.status(400).json({ message: "Email and password are required" });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       return res.status(401).json({ message: "Invalid credentials" });
     }

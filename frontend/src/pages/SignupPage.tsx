@@ -19,7 +19,7 @@ const SignupPage = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !password) {
+    if (!name.trim() || !email.trim() || !password) {
       toast({ title: "Please fill in required fields" });
       return;
     }
@@ -29,7 +29,7 @@ const SignupPage = () => {
     if (error) {
       toast({ title: "Sign up failed", description: error.message });
     } else {
-      toast({ title: "Account created!", description: "You can now sign in." });
+      toast({ title: "Account created!", description: "You're signed in and ready to send a letter." });
       navigate("/");
     }
   };
@@ -61,9 +61,13 @@ const SignupPage = () => {
 
         <form onSubmit={handleSignup} className="flex flex-col gap-4">
           <div className="bg-card rounded-lg p-4">
-            <label className="text-sm text-muted-foreground mb-1.5 block">Full Name *</label>
+            <label htmlFor="signup-name" className="text-sm text-muted-foreground mb-1.5 block">Full Name *</label>
             <input
+              id="signup-name"
+              name="name"
               type="text"
+              autoComplete="name"
+              required
               placeholder="Enter your full name"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -72,9 +76,13 @@ const SignupPage = () => {
           </div>
 
           <div className="bg-card rounded-lg p-4">
-            <label className="text-sm text-muted-foreground mb-1.5 block">Email *</label>
+            <label htmlFor="signup-email" className="text-sm text-muted-foreground mb-1.5 block">Email *</label>
             <input
+              id="signup-email"
+              name="email"
               type="email"
+              autoComplete="email"
+              required
               placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -83,9 +91,12 @@ const SignupPage = () => {
           </div>
 
           <div className="bg-card rounded-lg p-4">
-            <label className="text-sm text-muted-foreground mb-1.5 block">Phone Number</label>
+            <label htmlFor="signup-phone" className="text-sm text-muted-foreground mb-1.5 block">Phone Number</label>
             <input
+              id="signup-phone"
+              name="tel"
               type="tel"
+              autoComplete="tel"
               placeholder="+1 (555) 123-4567"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -94,8 +105,10 @@ const SignupPage = () => {
           </div>
 
           <div className="bg-card rounded-lg p-4">
-            <label className="text-sm text-muted-foreground mb-1.5 block">Gender</label>
+            <label htmlFor="signup-gender" className="text-sm text-muted-foreground mb-1.5 block">Gender</label>
             <select
+              id="signup-gender"
+              name="gender"
               value={gender}
               onChange={(e) => setGender(e.target.value)}
               className="w-full min-w-0 bg-transparent text-[16px] md:text-[15px] text-foreground outline-none [&>option]:bg-card [&>option]:text-foreground"
@@ -109,9 +122,14 @@ const SignupPage = () => {
           </div>
 
           <div className="bg-card rounded-lg p-4">
-            <label className="text-sm text-muted-foreground mb-1.5 block">Password *</label>
+            <label htmlFor="signup-password" className="text-sm text-muted-foreground mb-1.5 block">Password *</label>
             <input
+              id="signup-password"
+              name="new-password"
               type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              minLength={6}
+              required
               placeholder="Create a password (6+ characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
